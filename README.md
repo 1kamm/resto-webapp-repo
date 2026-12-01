@@ -1,5 +1,7 @@
 # Restaurant Staff Management System
 
+Final project for SE.
+
 Internal staff frontend built with React 18, Vite, TypeScript, Tailwind CSS, TanStack Query, Zustand, and MSW.
 
 ## Run
