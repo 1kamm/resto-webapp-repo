@@ -1,0 +1,63 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { Navigate, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { login, loginSchema, type LoginInput } from "../api/authApi";
+import { useAuthStore } from "../store/authStore";
+
+export function LoginPage() {
+  const navigate = useNavigate();
+  const { token, setAuth } = useAuthStore();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const form = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "" }
+  });
+
+  if (token) return <Navigate to="/dashboard" replace />;
+
+  async function onSubmit(input: LoginInput) {
+    setLoading(true);
+    setError("");
+    try {
+      const result = await login(input);
+      setAuth(result.token, result.user);
+      toast.success("Berhasil masuk");
+      navigate("/dashboard", { replace: true });
+    } catch {
+      setError("Email atau password tidak valid.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+      <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
+        <div className="mb-7">
+          <p className="mb-2 text-sm font-semibold text-blue-600">Restaurant Staff</p>
+          <h1 className="text-2xl font-bold text-slate-950">Masuk ke sistem</h1>
+        </div>
+        <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)} noValidate>
+          <div>
+            <label className="mb-2 block text-sm font-medium" htmlFor="email">Email</label>
+            <input id="email" type="email" autoComplete="email" className="h-12 w-full rounded-lg border border-slate-300 px-3 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100" {...form.register("email")} />
+            {form.formState.errors.email && <p className="mt-1 text-sm text-red-600">{form.formState.errors.email.message}</p>}
+          </div>
+          <div>
+            <label className="mb-2 block text-sm font-medium" htmlFor="password">Password</label>
+            <input id="password" type="password" autoComplete="current-password" className="h-12 w-full rounded-lg border border-slate-300 px-3 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100" {...form.register("password")} />
+            {form.formState.errors.password && <p className="mt-1 text-sm text-red-600">{form.formState.errors.password.message}</p>}
+          </div>
+          {error && <div role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+          <button disabled={loading} className="h-12 w-full rounded-lg bg-blue-600 px-4 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60" type="submit">
+            {loading ? "Memproses..." : "Masuk"}
+          </button>
+        </form>
+        <p className="mt-6 text-xs leading-5 text-slate-500">Demo: admin@restaurant.id / admin123</p>
+      </section>
+    </main>
+  );
+}
