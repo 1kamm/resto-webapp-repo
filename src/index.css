@@ -18,4 +18,5 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   body * { visibility: hidden; }
   .print-area, .print-area * { visibility: visible; }
   .print-area { position: absolute; left: 0; top: 0; width: 80mm; }
+  .print-area .no-print { display: none !important; }
 }

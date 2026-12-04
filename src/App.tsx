@@ -1,28 +1,19 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { LoginPage } from "./features/auth/components/LoginPage";
 import { AppShell } from "./shared/components/AppShell";
 import { RoleGuard } from "./shared/components/RoleGuard";
 import { ErrorBoundary } from "./shared/components/ErrorBoundary";
-import { useAuthStore } from "./features/auth/store/authStore";
-
-function Dashboard() {
-  const user = useAuthStore((state) => state.user);
-  const cards: Record<string, string[]> = {
-    ADMIN: ["Menu management", "Staff accounts", "Table management", "Sales reports"],
-    WAITER: ["Available tables", "Create and manage orders", "Ready order notifications"],
-    CHEF: ["Kitchen queue", "Order preparation", "Menu availability"],
-    CASHIER: ["Served orders", "Payment processing", "Printed receipts"]
-  };
-  return (
-    <div>
-      <p className="text-sm font-medium text-blue-700">Dashboard</p>
-      <h1 className="mt-1 text-2xl font-bold">Selamat datang, {user?.name}</h1>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {(cards[user?.role ?? "WAITER"] ?? []).map((card) => <section key={card} className="min-h-32 rounded-xl border border-slate-200 bg-white p-5"><h2 className="font-semibold">{card}</h2><p className="mt-2 text-sm text-slate-500">Akses sesuai peran Anda.</p></section>)}
-      </div>
-    </div>
-  );
-}
+import { WaiterOrdersPage } from "./features/orders/components/WaiterOrdersPage";
+import { KitchenQueuePage } from "./features/kitchen/components/KitchenQueuePage";
+import { PaymentsPage } from "./features/payments/components/PaymentsPage";
+import { RoleDashboard } from "./features/dashboard/components/RoleDashboard";
+import { MenuManagementPage } from "./features/admin/components/MenuManagementPage";
+import { StaffManagementPage } from "./features/admin/components/StaffManagementPage";
+import { TableManagementPage } from "./features/admin/components/TableManagementPage";
+import { SalesReportPage } from "./features/admin/components/SalesReportPage";
+import { AllOrdersPage } from "./features/admin/components/AllOrdersPage";
+import { TablesPage } from "./features/tables/components/TablesPage";
+import { MenuCatalogPage } from "./features/menu/components/MenuCatalogPage";
 
 function Placeholder({ title }: { title: string }) {
   return <section className="rounded-xl border border-slate-200 bg-white p-6"><h1 className="text-xl font-bold">{title}</h1><p className="mt-2 text-sm text-slate-500">Fitur tersedia pada fase implementasi berikutnya.</p></section>;
@@ -36,20 +27,21 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route element={<RoleGuard />}><Route element={<AppShell />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/tables" element={<Placeholder title="Tables" />} />
-          <Route path="/orders" element={<Placeholder title="My Orders" />} />
-          <Route path="/orders/new" element={<Placeholder title="Create Order" />} />
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/dashboard" element={<RoleDashboard />} />
+          <Route path="/tables" element={<TablesPage />} />
+          <Route path="/orders" element={<WaiterOrdersPage />} />
+          <Route path="/orders/new" element={<WaiterOrdersPage />} />
           <Route path="/orders/:id" element={<Placeholder title="Order Detail" />} />
-          <Route path="/kitchen" element={<Placeholder title="Kitchen Queue" />} />
-          <Route path="/payments" element={<Placeholder title="Payments" />} />
+          <Route path="/kitchen" element={<KitchenQueuePage />} />
+          <Route path="/payments" element={<PaymentsPage />} />
           <Route path="/payments/:orderId" element={<Placeholder title="Payment Detail" />} />
-          <Route path="/menu" element={<Placeholder title="Menu" />} />
-          <Route path="/admin/orders" element={<Placeholder title="All Orders" />} />
-          <Route path="/admin/menu" element={<Placeholder title="Menu Management" />} />
-          <Route path="/admin/tables" element={<Placeholder title="Table Management" />} />
-          <Route path="/admin/users" element={<Placeholder title="Staff Accounts" />} />
-          <Route path="/admin/reports" element={<Placeholder title="Sales Reports" />} />
+          <Route path="/menu" element={<MenuCatalogPage />} />
+          <Route path="/admin/orders" element={<AllOrdersPage />} />
+          <Route path="/admin/menu" element={<MenuManagementPage />} />
+          <Route path="/admin/tables" element={<TableManagementPage />} />
+          <Route path="/admin/users" element={<StaffManagementPage />} />
+          <Route path="/admin/reports" element={<SalesReportPage />} />
           <Route path="/403" element={<Forbidden />} />
           <Route path="*" element={<NotFound />} />
         </Route></Route>

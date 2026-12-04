@@ -1,0 +1,47 @@
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { z } from "zod";
+import { ApiError, handleApi, requireMethod, throwIfDatabaseError, throwIfRpcError } from "../../../backend/api";
+import { requireUser } from "../../../backend/auth";
+import { getOrder, orderSelect, toRestaurantOrder } from "../../../backend/restaurant";
+import { getSupabase } from "../../../backend/supabase";
+
+export default async function updateOrderStatus(request: VercelRequest, response: VercelResponse) {
+  await handleApi(request, response, async () => {
+    requireMethod(request, response, ["PATCH"]);
+    const user = await requireUser(request);
+    const orderId = z.string().uuid().safeParse(request.query.orderId);
+    const input = z.object({
+      status: z.enum(["IN_PROGRESS", "READY", "SERVED"])
+    }).safeParse(request.body);
+    if (!orderId.success || !input.success) throw new ApiError(400, "Invalid order status update");
+
+    if (user.role === "CHEF" && !["IN_PROGRESS", "READY"].includes(input.data.status)) {
+      throw new ApiError(403, "Chef accounts can only update kitchen status");
+    }
+    if (user.role === "WAITER" && input.data.status !== "SERVED") {
+      throw new ApiError(403, "Waiter accounts can only mark orders served");
+    }
+    if (!["ADMIN", "CHEF", "WAITER"].includes(user.role)) {
+      throw new ApiError(403, "This account cannot update order status");
+    }
+    if (user.role === "WAITER") {
+      const currentOrder = await getOrder(orderId.data);
+      if (!currentOrder || currentOrder.waiterId !== user.userId) {
+        throw new ApiError(403, "This order belongs to another waiter");
+      }
+    }
+
+    const { error } = await getSupabase().rpc("advance_restaurant_order", {
+      p_order_id: orderId.data,
+      p_next_status: input.data.status
+    });
+    throwIfRpcError(error);
+    const { data, error: orderError } = await getSupabase()
+      .from("restaurant_orders")
+      .select(orderSelect)
+      .eq("id", orderId.data)
+      .single();
+    throwIfDatabaseError(orderError);
+    response.status(200).json(toRestaurantOrder(data));
+  });
+}

@@ -1,22 +1,46 @@
-# Mock API Contract
+# Restaurant API
 
-Set `VITE_API_URL=/api` for the included mock API or replace it with the real backend base URL.
+The production API is implemented as Vercel Functions in `api/` and uses Supabase
+Postgres. Configure `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and a random
+`JWT_SECRET` (at least 32 characters) as server-side environment variables.
+Set `VITE_API_URL=/api` and `VITE_DEMO_MODE=false` for production.
+Set `VITE_SHOW_DEMO_CREDENTIALS=true` only when intentionally publishing a
+disposable demo database.
+
+The local MSW API starts automatically with `npm run dev`. It can also be enabled
+in a production build with `VITE_DEMO_MODE=true`; that mode stores state in the
+current browser and must not be used for real operations.
+
+All endpoints except `POST /auth/login` require `Authorization: Bearer <JWT>`.
+Accounts are app-managed; initial demo accounts are inserted by
+`supabase/seed.sql`. JWT sessions expire after eight hours and are revoked on
+logout. API role checks are enforced server-side.
+
+## Implemented endpoints
 
 - `POST /auth/login`
 - `POST /auth/logout`
 - `GET /me`
-- `GET/POST/PATCH /tables`
-- `GET/POST/PATCH/DELETE /menu-items`
+- `GET/POST /tables`
+- `PATCH /tables/:tableId`
+- `GET/POST /menu-items`
+- `PATCH/DELETE /menu-items/:id` (DELETE archives the item)
 - `PATCH /menu-items/:id/availability`
 - `GET /orders?status=&tableId=`
 - `POST /orders`
 - `GET /orders/:id`
-- `POST /orders/:id/items`
 - `PATCH /orders/:id/status`
-- `POST /orders/:id/cancel`
 - `POST /orders/:id/payment`
-- `GET /payments/:id/receipt`
-- `GET/POST/PATCH /users`
+- `GET/POST /users`
+- `PATCH /users/:userId`
 - `GET /reports/sales?from=&to=`
 
-The MSW implementation is in `src/mocks/handlers.ts`.
+Order creation, legal status transitions, payment recording, receipt generation,
+and table release are executed by Postgres functions so each operation is atomic.
+`POST /orders/:id/payment` returns the paid order and its generated receipt. The
+receipt is stored in `restaurant_receipts` and includes its issue date, payment
+method, cashier, order items, and total for display or printing. Menu and staff
+changes are restricted to Admin; Chef can update menu availability and kitchen
+status; Waiter can create and serve their own orders; Cashier can record payments.
+
+The development mock is in `src/mocks/handlers.ts`.

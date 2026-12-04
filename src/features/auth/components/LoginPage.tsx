@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import axios from "axios";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Navigate, useNavigate } from "react-router-dom";
@@ -11,6 +12,8 @@ export function LoginPage() {
   const { token, setAuth } = useAuthStore();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const showDemoCredentials = import.meta.env.DEV ||
+    import.meta.env.VITE_SHOW_DEMO_CREDENTIALS === "true";
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" }
@@ -26,8 +29,11 @@ export function LoginPage() {
       setAuth(result.token, result.user);
       toast.success("Berhasil masuk");
       navigate("/dashboard", { replace: true });
-    } catch {
-      setError("Email atau password tidak valid.");
+    } catch (submitError: unknown) {
+      const message = axios.isAxiosError<{ message?: string }>(submitError)
+        ? submitError.response?.data?.message
+        : undefined;
+      setError(message ?? "Email atau password tidak valid.");
     } finally {
       setLoading(false);
     }
@@ -56,7 +62,17 @@ export function LoginPage() {
             {loading ? "Memproses..." : "Masuk"}
           </button>
         </form>
-        <p className="mt-6 text-xs leading-5 text-slate-500">Demo: admin@restaurant.id / admin123</p>
+        {showDemoCredentials && (
+          <details className="mt-6 rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-600">
+            <summary className="cursor-pointer font-semibold">Akun demo per role</summary>
+            <ul className="mt-2 space-y-1">
+              <li>Admin: admin@restaurant.id / admin123</li>
+              <li>Waiter: waiter@restaurant.id / waiter123</li>
+              <li>Chef: chef@restaurant.id / chef1234</li>
+              <li>Kasir: cashier@restaurant.id / cashier123</li>
+            </ul>
+          </details>
+        )}
       </section>
     </main>
   );

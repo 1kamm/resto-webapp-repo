@@ -1,5 +1,6 @@
 import { Menu, LogOut } from "lucide-react";
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { logout } from "../../features/auth/api/authApi";
@@ -10,11 +11,13 @@ export function AppShell() {
   const [open, setOpen] = useState(false);
   const { user, clearAuth } = useAuthStore();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const items = navigation.filter((item) => user && item.roles.includes(user.role));
 
   async function handleLogout() {
     try { await logout(); } finally {
       clearAuth();
+      queryClient.clear();
       toast.success("Berhasil keluar");
       navigate("/login", { replace: true });
     }

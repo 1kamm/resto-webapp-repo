@@ -13,7 +13,9 @@ const queryClient = new QueryClient({
 });
 
 async function start() {
-  if (import.meta.env.DEV) {
+  const useDemoApi = import.meta.env.VITE_DEMO_MODE === "true" ||
+    (import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE !== "false");
+  if (useDemoApi) {
     try {
       const { worker } = await import("./mocks/browser");
       await worker.start({ onUnhandledRequest: "bypass" });
