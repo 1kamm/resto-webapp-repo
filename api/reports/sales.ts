@@ -2,12 +2,8 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
 import { ApiError, handleApi, requireMethod, throwIfDatabaseError } from "../../backend/api.js";
 import { requireUser } from "../../backend/auth.js";
+import { buildSalesReport } from "../../backend/salesReport.js";
 import { getSupabase } from "../../backend/supabase.js";
-
-const paymentSchema = z.object({
-  method: z.enum(["CASH", "QRIS", "DEBIT", "CREDIT"]),
-  amount: z.coerce.number()
-});
 
 export default async function salesReport(request: VercelRequest, response: VercelResponse) {
   await handleApi(request, response, async () => {
@@ -28,24 +24,6 @@ export default async function salesReport(request: VercelRequest, response: Verc
     const { data, error } = await ordersQuery;
     throwIfDatabaseError(error);
 
-    const paymentMethods: Record<string, number> = { CASH: 0, QRIS: 0, DEBIT: 0, CREDIT: 0 };
-    const bestSelling = new Map<string, number>();
-    let total = 0;
-    for (const order of data ?? []) {
-      total += Number(order.total_amount);
-      const payment = paymentSchema.parse(order.restaurant_payments?.[0]);
-      paymentMethods[payment.method] = (paymentMethods[payment.method] ?? 0) + payment.amount;
-      for (const item of order.restaurant_order_items ?? []) {
-        bestSelling.set(item.item_name, (bestSelling.get(item.item_name) ?? 0) + item.quantity);
-      }
-    }
-
-    response.status(200).json({
-      total,
-      orderCount: data?.length ?? 0,
-      paymentMethods,
-      bestSelling: Array.from(bestSelling, ([name, quantity]) => ({ name, quantity }))
-        .sort((left, right) => right.quantity - left.quantity)
-    });
+    response.status(200).json(buildSalesReport(data ?? []));
   });
 }
