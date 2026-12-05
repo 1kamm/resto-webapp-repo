@@ -35,6 +35,16 @@ logout. API role checks are enforced server-side.
 - `PATCH /users/:userId`
 - `GET /reports/sales?from=&to=`
 
+Admins can archive staff accounts with `PATCH /users/:userId` and
+`{"isArchived":true}`. Archived accounts are deactivated, signed-out sessions are
+revoked, and order/payment history remains intact. Restore with
+`{"isArchived":false}`; the account remains inactive until explicitly activated.
+`GET /users` excludes archived accounts by default; `GET /users?includeArchived=true`
+includes them for account restoration. For an existing database, run
+`supabase/migrations/20261205183000_archive_staff_accounts.sql` in the Supabase
+SQL Editor before deploying this feature. New installations get the column from
+`supabase/schema.sql`.
+
 Order creation, legal status transitions, payment recording, receipt generation,
 and table release are executed by Postgres functions so each operation is atomic.
 Admins can cancel any order that is pending, in progress, or ready; waiters can

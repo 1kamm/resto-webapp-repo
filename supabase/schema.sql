@@ -8,8 +8,12 @@ create table if not exists public.staff_users (
   password_hash text not null,
   role text not null check (role in ('ADMIN', 'WAITER', 'CHEF', 'CASHIER')),
   is_active boolean not null default true,
+  archived_at timestamptz,
   created_at timestamptz not null default now()
 );
+
+alter table public.staff_users
+  add column if not exists archived_at timestamptz;
 
 create table if not exists public.staff_sessions (
   id uuid primary key,

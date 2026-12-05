@@ -9,6 +9,7 @@ export interface User {
   email: string;
   role: UserRole;
   isActive: boolean;
+  isArchived: boolean;
 }
 
 export interface MenuItem {

@@ -15,6 +15,7 @@ interface StaffRow {
   email: string;
   role: UserRole;
   is_active: boolean;
+  archived_at?: string | null;
 }
 
 function getJwtSecret(): Uint8Array {
@@ -31,7 +32,8 @@ export function toPublicUser(row: StaffRow): User {
     name: row.name,
     email: row.email,
     role: userRoleSchema.parse(row.role),
-    isActive: row.is_active
+    isActive: row.is_active,
+    isArchived: row.archived_at != null
   };
 }
 
@@ -91,11 +93,11 @@ export async function requireUser(
 
   const { data, error } = await supabase
     .from("staff_users")
-    .select("id, name, email, role, is_active")
+    .select("id, name, email, role, is_active, archived_at")
     .eq("id", subject)
     .maybeSingle();
   throwIfDatabaseError(error);
-  if (!data || !data.is_active) throw new ApiError(401, "Account is inactive");
+  if (!data || !data.is_active || data.archived_at) throw new ApiError(401, "Account is inactive");
 
   const user = toPublicUser(data);
   if (allowedRoles && !allowedRoles.includes(user.role)) {

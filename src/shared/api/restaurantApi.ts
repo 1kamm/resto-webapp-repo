@@ -94,8 +94,10 @@ export async function updateTable(
   return response.data;
 }
 
-export async function getStaff(): Promise<User[]> {
-  const response = await api.get<User[]>("/users");
+export async function getStaff(includeArchived = false): Promise<User[]> {
+  const response = await api.get<User[]>("/users", {
+    params: includeArchived ? { includeArchived: "true" } : undefined
+  });
   return response.data;
 }
 
@@ -111,7 +113,7 @@ export async function createStaff(input: {
 
 export async function updateStaff(
   userId: string,
-  input: Partial<Pick<User, "name" | "email" | "role" | "isActive">>
+  input: Partial<Pick<User, "name" | "email" | "role" | "isActive" | "isArchived">>
 ): Promise<User> {
   const response = await api.patch<User>(`/users/${userId}`, input);
   return response.data;

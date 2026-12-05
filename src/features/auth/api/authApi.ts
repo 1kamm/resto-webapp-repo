@@ -7,7 +7,8 @@ const userSchema = z.object({
   name: z.string(),
   email: z.string().email(),
   role: z.enum(["ADMIN", "WAITER", "CHEF", "CASHIER"]),
-  isActive: z.boolean()
+  isActive: z.boolean(),
+  isArchived: z.boolean()
 });
 
 export const loginSchema = z.object({

@@ -43,7 +43,7 @@ export function RoleDashboard() {
   const ordersQuery = useQuery({ queryKey: ["orders"], queryFn: getOrders });
   const tablesQuery = useQuery({ queryKey: ["tables"], queryFn: getTables, enabled: hasTables });
   const menuQuery = useQuery({ queryKey: ["menu-items"], queryFn: getMenuItems, enabled: isAdmin });
-  const staffQuery = useQuery({ queryKey: ["staff"], queryFn: getStaff, enabled: isAdmin });
+  const staffQuery = useQuery({ queryKey: ["staff"], queryFn: () => getStaff(), enabled: isAdmin });
   const salesQuery = useQuery({ queryKey: ["sales-report"], queryFn: getSalesReport, enabled: isAdmin });
 
   const activeOrders = ordersQuery.data?.filter((order) => isActiveOrder(order.status)) ?? [];

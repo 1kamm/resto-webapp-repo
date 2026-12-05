@@ -17,11 +17,12 @@ export default async function login(request: VercelRequest, response: VercelResp
 
     const { data, error } = await getSupabase()
       .from("staff_users")
-      .select("id, name, email, password_hash, role, is_active")
+      .select("id, name, email, password_hash, role, is_active, archived_at")
       .eq("email", credentials.data.email.trim().toLowerCase())
       .maybeSingle();
     throwIfDatabaseError(error);
-    if (!data || !data.is_active || !(await verifyPassword(credentials.data.password, data.password_hash))) {
+    if (!data || !data.is_active || data.archived_at ||
+        !(await verifyPassword(credentials.data.password, data.password_hash))) {
       throw new ApiError(401, "The email or password is incorrect.");
     }
 

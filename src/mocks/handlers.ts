@@ -17,10 +17,10 @@ interface DemoUser extends User {
 
 const demoUsersKey = "restaurant_demo_users";
 const initialUsers: DemoUser[] = [
-  { userId: "u-admin", name: "Admin Demo", email: "admin@restaurant.id", role: "ADMIN", isActive: true, password: "admin123" },
-  { userId: "u-waiter", name: "Andi Waiter", email: "waiter@restaurant.id", role: "WAITER", isActive: true, password: "waiter123" },
-  { userId: "u-chef", name: "Citra Chef", email: "chef@restaurant.id", role: "CHEF", isActive: true, password: "chef1234" },
-  { userId: "u-cashier", name: "Budi Kasir", email: "cashier@restaurant.id", role: "CASHIER", isActive: true, password: "cashier123" }
+  { userId: "u-admin", name: "Admin Demo", email: "admin@restaurant.id", role: "ADMIN", isActive: true, isArchived: false, password: "admin123" },
+  { userId: "u-waiter", name: "Andi Waiter", email: "waiter@restaurant.id", role: "WAITER", isActive: true, isArchived: false, password: "waiter123" },
+  { userId: "u-chef", name: "Citra Chef", email: "chef@restaurant.id", role: "CHEF", isActive: true, isArchived: false, password: "chef1234" },
+  { userId: "u-cashier", name: "Budi Kasir", email: "cashier@restaurant.id", role: "CASHIER", isActive: true, isArchived: false, password: "cashier123" }
 ];
 
 interface DemoState {
@@ -97,7 +97,8 @@ function publicUser(user: DemoUser): User {
     name: user.name,
     email: user.email,
     role: user.role,
-    isActive: user.isActive
+    isActive: user.isActive,
+    isArchived: user.isArchived ?? false
   };
 }
 
@@ -105,7 +106,7 @@ function getRequestUser(request: Request): DemoUser | undefined {
   const token = request.headers.get("authorization")?.replace("Bearer mock-token-", "");
   const users = readDemoUsers();
   return token
-    ? users.find((user) => (user.userId === token || user.role === token) && user.isActive)
+    ? users.find((user) => (user.userId === token || user.role === token) && user.isActive && !user.isArchived)
     : undefined;
 }
 
@@ -113,7 +114,8 @@ export const handlers = [
   http.post("/api/auth/login", async ({ request }) => {
     const body = await request.json() as { email?: string; password?: string };
     const user = readDemoUsers().find((item) =>
-      item.email === body.email?.trim().toLowerCase() && item.password === body.password && item.isActive
+      item.email === body.email?.trim().toLowerCase() && item.password === body.password &&
+      item.isActive && !item.isArchived
     );
     if (!user) {
       return HttpResponse.json({ message: "Invalid credentials" }, { status: 401 });
@@ -237,7 +239,11 @@ export const handlers = [
     if (!user || user.role !== "ADMIN") {
       return HttpResponse.json({ message: "Forbidden" }, { status: user ? 403 : 401 });
     }
-    return HttpResponse.json(readDemoUsers().map(publicUser));
+    const url = new URL(request.url);
+    const includeArchived = url.searchParams.get("includeArchived") === "true";
+    return HttpResponse.json(readDemoUsers()
+      .filter((staff) => includeArchived || !staff.isArchived)
+      .map(publicUser));
   }),
   http.post("/api/users", async ({ request }) => {
     const user = getRequestUser(request);
@@ -257,7 +263,8 @@ export const handlers = [
       email,
       password: body.password,
       role: body.role,
-      isActive: true
+      isActive: true,
+      isArchived: false
     };
     users.push(newUser);
     writeDemoUsers(users);
@@ -268,14 +275,20 @@ export const handlers = [
     if (!actor || actor.role !== "ADMIN") {
       return HttpResponse.json({ message: "Forbidden" }, { status: actor ? 403 : 401 });
     }
-    const body = await request.json() as { isActive?: boolean };
+    const body = await request.json() as { isActive?: boolean; isArchived?: boolean };
     const users = readDemoUsers();
     const user = users.find((staff) => staff.userId === params.userId);
     if (!user) return HttpResponse.json({ message: "Staff account not found" }, { status: 404 });
-    if (user.userId === actor.userId && body.isActive === false) {
-      return HttpResponse.json({ message: "You cannot deactivate your own account" }, { status: 400 });
+    if (user.userId === actor.userId && (body.isActive === false || body.isArchived === true)) {
+      return HttpResponse.json({ message: "You cannot deactivate or archive your own account" }, { status: 400 });
     }
-    if (typeof body.isActive !== "boolean") {
+    if (typeof body.isArchived === "boolean" && Object.keys(body).length === 1) {
+      user.isArchived = body.isArchived;
+      if (body.isArchived) user.isActive = false;
+      writeDemoUsers(users);
+      return HttpResponse.json(publicUser(user));
+    }
+    if (typeof body.isActive !== "boolean" || Object.keys(body).length !== 1) {
       return HttpResponse.json({ message: "Invalid account update" }, { status: 400 });
     }
     user.isActive = body.isActive;
