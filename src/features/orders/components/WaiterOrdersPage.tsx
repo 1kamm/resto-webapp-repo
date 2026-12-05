@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { useAuthStore } from "../../auth/store/authStore";
 import { createOrder, getMenuItems, getOrders, getTables, updateOrderStatus } from "../../../shared/api/restaurantApi";
 import { OrderStatusBadge } from "../../../shared/components/StatusBadge";
+import { formatMenuCategory, formatTableName } from "../../../shared/utils/formatLabels";
 import type { OrderStatus } from "../../../shared/types/domain";
 
 const currency = new Intl.NumberFormat("id-ID", {
@@ -30,15 +31,15 @@ export function WaiterOrdersPage() {
       ]);
       setQuantities({});
       setTableId("");
-      toast.success("Pesanan berhasil dikirim ke dapur.");
+      toast.success("Order sent to the kitchen.");
     },
-    onError: () => toast.error("Pesanan gagal dibuat. Periksa meja dan menu yang dipilih.")
+    onError: () => toast.error("Failed to create order. Check the selected table and menu items.")
   });
   const statusMutation = useMutation({
     mutationFn: ({ orderId, status }: { orderId: string; status: OrderStatus }) =>
       updateOrderStatus(orderId, status),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["orders"] }),
-    onError: () => toast.error("Status pesanan gagal diperbarui.")
+    onError: () => toast.error("Failed to update order status.")
   });
 
   const availableTables = tablesQuery.data?.filter((table) => table.status === "AVAILABLE") ?? [];
@@ -55,7 +56,7 @@ export function WaiterOrdersPage() {
   function submitOrder(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!user || !tableId || !orderItems.length) {
-      toast.error("Pilih meja dan minimal satu menu.");
+      toast.error("Select a table and at least one menu item.")
       return;
     }
     createMutation.mutate({ tableId, items: orderItems });
@@ -64,31 +65,31 @@ export function WaiterOrdersPage() {
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-sm font-medium text-blue-700">Operasional waiter</p>
-        <h1 className="mt-1 text-2xl font-bold">Pesanan meja</h1>
-        <p className="mt-2 text-sm text-slate-600">Catat pesanan pelanggan dine-in dan kirim ke antrean dapur.</p>
+        <p className="text-sm font-medium text-blue-700">Waiter operations</p>
+        <h1 className="mt-1 text-2xl font-bold">Table orders</h1>
+        <p className="mt-2 text-sm text-slate-600">Record dine-in customer orders and send them to the kitchen queue.</p>
       </header>
 
-      {error && <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-700">Data gagal dimuat. Coba muat ulang halaman.</p>}
+      {error && <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-700">Failed to load data. Try reloading the page.</p>}
 
       <section className="rounded-xl border border-slate-200 bg-white p-5">
-        <h2 className="text-lg font-semibold">Buat pesanan</h2>
+        <h2 className="text-lg font-semibold">Create an order</h2>
         {availableTables.length === 0 && !tablesQuery.isLoading ? (
-          <p className="mt-3 text-sm text-slate-600">Tidak ada meja tersedia saat ini.</p>
+          <p className="mt-3 text-sm text-slate-600">No tables are currently available.</p>
         ) : (
           <form className="mt-4 space-y-4" onSubmit={(event) => void submitOrder(event)}>
             <label className="block text-sm font-medium">
-              Meja
+              Table
               <select
                 required
                 value={tableId}
                 onChange={(event) => setTableId(event.target.value)}
                 className="mt-1 block h-11 w-full rounded-lg border border-slate-300 bg-white px-3 sm:max-w-xs"
               >
-                <option value="">Pilih meja tersedia</option>
+                <option value="">Select an available table</option>
                 {availableTables.map((table) => (
                   <option key={table.tableId} value={table.tableId}>
-                    Meja {table.number} · {table.capacity} kursi
+                    Table {table.number} · {table.capacity} seats
                   </option>
                 ))}
               </select>
@@ -99,12 +100,12 @@ export function WaiterOrdersPage() {
                 <div key={item.itemId} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3">
                   <div>
                     <p className="font-medium">{item.name}</p>
-                    <p className="text-sm text-slate-500">{item.category} · {currency.format(item.price)}</p>
+                    <p className="text-sm text-slate-500">{formatMenuCategory(item.category)} · {currency.format(item.price)}</p>
                   </div>
                   <label className="flex items-center gap-2 text-sm">
-                    <span className="sr-only">Jumlah {item.name}</span>
+                    <span className="sr-only">Quantity {item.name}</span>
                     <input
-                      aria-label={`Jumlah ${item.name}`}
+                      aria-label={`Quantity ${item.name}`}
                       type="number"
                       min="0"
                       max="99"
@@ -127,7 +128,7 @@ export function WaiterOrdersPage() {
                 disabled={createMutation.isPending || loading || total <= 0}
                 className="min-h-11 rounded-lg bg-blue-600 px-4 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {createMutation.isPending ? "Mengirim..." : "Kirim ke dapur"}
+                {createMutation.isPending ? "Sending..." : "Send to kitchen"}
               </button>
             </div>
           </form>
@@ -135,8 +136,8 @@ export function WaiterOrdersPage() {
       </section>
 
       <section className="rounded-xl border border-slate-200 bg-white p-5">
-        <h2 className="text-lg font-semibold">Pesanan berjalan</h2>
-        {ordersQuery.isLoading ? <p className="mt-3 text-sm text-slate-500">Memuat pesanan...</p> : (
+        <h2 className="text-lg font-semibold">Active orders</h2>
+        {ordersQuery.isLoading ? <p className="mt-3 text-sm text-slate-500">Loading orders...</p> : (
           <div className="mt-4 space-y-3">
             {(ordersQuery.data ?? []).filter((order) =>
               order.waiterId === user?.userId && order.status !== "PAID" && order.status !== "CANCELLED"
@@ -144,7 +145,7 @@ export function WaiterOrdersPage() {
               <article key={order.orderId} className="rounded-lg border border-slate-200 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="font-semibold">{order.customerName}</h3>
+                    <h3 className="font-semibold">{formatTableName(order.customerName)}</h3>
                     <p className="text-sm text-slate-500">{order.items.map((item) => `${item.quantity}× ${item.name}`).join(", ")}</p>
                   </div>
                   <div className="flex items-center gap-3">
@@ -156,7 +157,7 @@ export function WaiterOrdersPage() {
                         onClick={() => statusMutation.mutate({ orderId: order.orderId, status: "SERVED" })}
                         className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm font-medium hover:bg-slate-50"
                       >
-                        Tandai disajikan
+                        Mark as served
                       </button>
                     )}
                   </div>
@@ -167,7 +168,7 @@ export function WaiterOrdersPage() {
             {!(ordersQuery.data ?? []).some((order) =>
               order.waiterId === user?.userId && order.status !== "PAID" && order.status !== "CANCELLED"
             ) && (
-              <p className="text-sm text-slate-500">Belum ada pesanan berjalan.</p>
+              <p className="text-sm text-slate-500">No active orders.</p>
             )}
           </div>
         )}

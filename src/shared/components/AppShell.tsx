@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { logout } from "../../features/auth/api/authApi";
 import { useAuthStore } from "../../features/auth/store/authStore";
 import { navigation } from "../config/roleAccess";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function AppShell() {
   const [open, setOpen] = useState(false);
@@ -18,7 +19,7 @@ export function AppShell() {
     try { await logout(); } finally {
       clearAuth();
       queryClient.clear();
-      toast.success("Berhasil keluar");
+      toast.success("You have been logged out.");
       navigate("/login", { replace: true });
     }
   }
@@ -43,6 +44,7 @@ export function AppShell() {
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4">
           <button className="flex h-11 w-11 items-center justify-center rounded-lg md:hidden" aria-label="Open navigation" onClick={() => setOpen(true)}><Menu /></button>
           <div className="ml-auto flex items-center gap-3">
+            <ThemeToggle />
             <div className="text-right"><p className="text-sm font-semibold">{user?.name}</p><p className="text-xs text-slate-500">{user?.role}</p></div>
             <button className="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200" aria-label="Logout" onClick={handleLogout}><LogOut size={18} /></button>
           </div>

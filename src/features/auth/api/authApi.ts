@@ -11,8 +11,8 @@ const userSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  email: z.string().email("Masukkan email yang valid"),
-  password: z.string().min(8, "Password minimal 8 karakter")
+  email: z.string().email("Enter a valid email address"),
+  password: z.string().min(8, "Password must be at least 8 characters")
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;

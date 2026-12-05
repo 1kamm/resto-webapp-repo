@@ -16,10 +16,10 @@ import { TablesPage } from "./features/tables/components/TablesPage";
 import { MenuCatalogPage } from "./features/menu/components/MenuCatalogPage";
 
 function Placeholder({ title }: { title: string }) {
-  return <section className="rounded-xl border border-slate-200 bg-white p-6"><h1 className="text-xl font-bold">{title}</h1><p className="mt-2 text-sm text-slate-500">Fitur tersedia pada fase implementasi berikutnya.</p></section>;
+  return <section className="rounded-xl border border-slate-200 bg-white p-6"><h1 className="text-xl font-bold">{title}</h1><p className="mt-2 text-sm text-slate-500">This feature will be available in a future release.</p></section>;
 }
-function Forbidden() { return <section className="mx-auto max-w-lg rounded-xl border border-red-200 bg-white p-8 text-center"><p className="text-5xl">403</p><h1 className="mt-3 text-xl font-bold">Akses ditolak</h1><p className="mt-2 text-sm text-slate-500">Peran Anda tidak memiliki akses ke halaman ini.</p></section>; }
-function NotFound() { return <section className="mx-auto max-w-lg rounded-xl border border-slate-200 bg-white p-8 text-center"><p className="text-5xl">404</p><h1 className="mt-3 text-xl font-bold">Halaman tidak ditemukan</h1></section>; }
+function Forbidden() { return <section className="mx-auto max-w-lg rounded-xl border border-red-200 bg-white p-8 text-center"><p className="text-5xl">403</p><h1 className="mt-3 text-xl font-bold">Access denied</h1><p className="mt-2 text-sm text-slate-500">Your role does not have permission to access this page.</p></section>; }
+function NotFound() { return <section className="mx-auto max-w-lg rounded-xl border border-slate-200 bg-white p-8 text-center"><p className="text-5xl">404</p><h1 className="mt-3 text-xl font-bold">Page not found</h1></section>; }
 
 export default function App() {
   return (

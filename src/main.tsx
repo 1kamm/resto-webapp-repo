@@ -5,6 +5,9 @@ import { BrowserRouter } from "react-router-dom";
 import { Toaster } from "sonner";
 import App from "./App";
 import "./index.css";
+import { initializeTheme } from "./shared/theme/theme";
+
+initializeTheme();
 
 const queryClient = new QueryClient({
   defaultOptions: {

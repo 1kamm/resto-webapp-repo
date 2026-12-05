@@ -6,31 +6,31 @@ import { getMenuItems, getOrders, getStaff, getTables, getSalesReport } from "..
 import type { UserRole } from "../../../shared/types/domain";
 
 const roleCopy: Record<UserRole, { title: string; description: string }> = {
-  ADMIN: { title: "Ringkasan restoran", description: "Kelola menu, meja, staf, dan pantau transaksi restoran." },
-  WAITER: { title: "Meja dan pesanan", description: "Catat pesanan pelanggan dan pantau hidangan yang siap disajikan." },
-  CHEF: { title: "Operasional dapur", description: "Lihat antrean terbaru dan perbarui progres persiapan pesanan." },
-  CASHIER: { title: "Operasional kasir", description: "Proses pesanan yang telah disajikan dan pantau pembayaran." }
+  ADMIN: { title: "Restaurant overview", description: "Manage menus, tables and staff, and monitor restaurant transactions." },
+  WAITER: { title: "Tables and orders", description: "Take customer orders and track dishes that are ready to serve." },
+  CHEF: { title: "Kitchen operations", description: "View the latest queue and update order preparation progress." },
+  CASHIER: { title: "Cashier operations", description: "Process served orders and track payments." }
 };
 
 const actions: Record<UserRole, Array<{ label: string; description: string; to: string; icon: typeof ShoppingBag }>> = {
   ADMIN: [
-    { label: "Kelola menu", description: "Tambah menu atau ubah ketersediaan.", to: "/admin/menu", icon: UtensilsCrossed },
-    { label: "Akun staf", description: "Buat dan atur akun lokal staf.", to: "/admin/users", icon: Users },
-    { label: "Meja restoran", description: "Atur kapasitas dan status meja.", to: "/admin/tables", icon: Table2 },
-    { label: "Laporan penjualan", description: "Lihat transaksi dan menu terlaris.", to: "/admin/reports", icon: CreditCard }
+    { label: "Manage menu", description: "Add menu items or update availability.", to: "/admin/menu", icon: UtensilsCrossed },
+    { label: "Staff accounts", description: "Create and manage staff accounts.", to: "/admin/users", icon: Users },
+    { label: "Restaurant tables", description: "Manage table capacity and status.", to: "/admin/tables", icon: Table2 },
+    { label: "Sales report", description: "View transactions and best-selling items.", to: "/admin/reports", icon: CreditCard }
   ],
   WAITER: [
-    { label: "Buat pesanan", description: "Pilih meja dan catat pesanan pelanggan.", to: "/orders/new", icon: ShoppingBag },
-    { label: "Daftar meja", description: "Cek meja yang tersedia.", to: "/tables", icon: Table2 },
-    { label: "Pesanan berjalan", description: "Pantau pesanan dan tandai saat disajikan.", to: "/orders", icon: UtensilsCrossed }
+    { label: "Create an order", description: "Select a table and record a customer order.", to: "/orders/new", icon: ShoppingBag },
+    { label: "Table list", description: "Check which tables are available.", to: "/tables", icon: Table2 },
+    { label: "Active orders", description: "Track orders and mark them as served.", to: "/orders", icon: UtensilsCrossed }
   ],
   CHEF: [
-    { label: "Antrean dapur", description: "Mulai menyiapkan dan tandai pesanan siap.", to: "/kitchen", icon: ChefHat },
-    { label: "Ketersediaan menu", description: "Lihat menu yang sedang dijual.", to: "/menu", icon: UtensilsCrossed }
+    { label: "Kitchen queue", description: "Start preparing orders and mark them as ready.", to: "/kitchen", icon: ChefHat },
+    { label: "Menu availability", description: "View menu items currently available.", to: "/menu", icon: UtensilsCrossed }
   ],
   CASHIER: [
-    { label: "Pembayaran", description: "Proses pesanan yang sudah disajikan.", to: "/payments", icon: CreditCard },
-    { label: "Daftar menu", description: "Lihat menu restoran.", to: "/menu", icon: UtensilsCrossed }
+    { label: "Payments", description: "Process orders that have been served.", to: "/payments", icon: CreditCard },
+    { label: "Menu catalog", description: "View the restaurant menu.", to: "/menu", icon: UtensilsCrossed }
   ]
 };
 
@@ -50,25 +50,25 @@ export function RoleDashboard() {
   const activeMenuItems = menuQuery.data?.filter((item) => item.isAvailable).length ?? 0;
   const metrics = isAdmin
     ? [
-        { label: "Pesanan aktif", value: orderCount, to: "/admin/orders" },
-        { label: "Meja tersedia", value: availableTables, to: "/admin/tables" },
-        { label: "Menu tersedia", value: activeMenuItems, to: "/admin/menu" },
-        { label: "Akun staf", value: staffQuery.data?.length ?? 0, to: "/admin/users" },
-        { label: "Transaksi lunas", value: salesQuery.data?.orderCount ?? 0, to: "/admin/reports" }
+        { label: "Active orders", value: orderCount, to: "/admin/orders" },
+        { label: "Available tables", value: availableTables, to: "/admin/tables" },
+        { label: "Available menu items", value: activeMenuItems, to: "/admin/menu" },
+        { label: "Staff accounts", value: staffQuery.data?.length ?? 0, to: "/admin/users" },
+        { label: "Paid transactions", value: salesQuery.data?.orderCount ?? 0, to: "/admin/reports" }
       ]
     : role === "WAITER"
       ? [
-          { label: "Meja tersedia", value: availableTables, to: "/tables" },
-          { label: "Pesanan saya", value: orderCount, to: "/orders" },
-          { label: "Siap disajikan", value: ordersQuery.data?.filter((order) => order.status === "READY").length ?? 0, to: "/orders" }
+          { label: "Available tables", value: availableTables, to: "/tables" },
+          { label: "My orders", value: orderCount, to: "/orders" },
+          { label: "Ready to serve", value: ordersQuery.data?.filter((order) => order.status === "READY").length ?? 0, to: "/orders" }
         ]
       : role === "CHEF"
         ? [
-            { label: "Menunggu dimasak", value: ordersQuery.data?.filter((order) => order.status === "PENDING").length ?? 0, to: "/kitchen" },
-            { label: "Sedang disiapkan", value: ordersQuery.data?.filter((order) => order.status === "IN_PROGRESS").length ?? 0, to: "/kitchen" }
+            { label: "Waiting to be prepared", value: ordersQuery.data?.filter((order) => order.status === "PENDING").length ?? 0, to: "/kitchen" },
+            { label: "In preparation", value: ordersQuery.data?.filter((order) => order.status === "IN_PROGRESS").length ?? 0, to: "/kitchen" }
           ]
         : [
-            { label: "Menunggu pembayaran", value: orderCount, to: "/payments" }
+            { label: "Awaiting payment", value: orderCount, to: "/payments" }
           ];
   const hasError = ordersQuery.error || tablesQuery.error || menuQuery.error || staffQuery.error || salesQuery.error;
 
@@ -79,9 +79,9 @@ export function RoleDashboard() {
         <h1 className="mt-1 text-2xl font-bold">{roleCopy[role].title}, {user?.name}</h1>
         <p className="mt-2 text-sm text-slate-600">{roleCopy[role].description}</p>
       </header>
-      {hasError && <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-700">Sebagian ringkasan gagal dimuat. Buka halaman terkait untuk mencoba kembali.</p>}
+      {hasError && <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-700">Some dashboard data could not be loaded. Open the relevant page to try again.</p>}
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Ringkasan">
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Summary">
         {metrics.map((metric) => (
           <Link key={metric.label} to={metric.to} className="rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-300">
             <p className="text-sm text-slate-500">{metric.label}</p>
@@ -91,7 +91,7 @@ export function RoleDashboard() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-lg font-semibold">Aksi cepat</h2>
+        <h2 className="mb-3 text-lg font-semibold">Quick actions</h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {actions[role].map(({ label, description, to, icon: Icon }) => (
             <Link key={label} to={to} className="group rounded-xl border border-slate-200 bg-white p-5 hover:border-blue-300 hover:shadow-sm">

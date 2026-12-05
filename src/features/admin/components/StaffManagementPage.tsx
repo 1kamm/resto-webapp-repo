@@ -6,10 +6,10 @@ import { createStaff, getStaff, updateStaff } from "../../../shared/api/restaura
 import type { UserRole } from "../../../shared/types/domain";
 
 const roleLabels: Record<UserRole, string> = {
-  ADMIN: "Admin",
+  ADMIN: "Administrator",
   WAITER: "Waiter",
   CHEF: "Chef",
-  CASHIER: "Kasir"
+  CASHIER: "Cashier"
 };
 const roles: UserRole[] = ["WAITER", "CHEF", "CASHIER", "ADMIN"];
 
@@ -29,15 +29,15 @@ export function StaffManagementPage() {
       setEmail("");
       setPassword("");
       setRole("WAITER");
-      toast.success("Akun staf berhasil dibuat.");
+      toast.success("Staff account created successfully.");
     },
-    onError: () => toast.error("Akun gagal dibuat. Pastikan email belum dipakai.")
+    onError: () => toast.error("Failed to create account. Make sure the email is not already in use.")
   });
   const updateMutation = useMutation({
     mutationFn: ({ userId, isActive }: { userId: string; isActive: boolean }) =>
       updateStaff(userId, { isActive }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["staff"] }),
-    onError: () => toast.error("Status akun gagal diperbarui.")
+    onError: () => toast.error("Failed to update account status.")
   });
 
   function submitStaff(event: React.FormEvent<HTMLFormElement>) {
@@ -49,18 +49,18 @@ export function StaffManagementPage() {
     <div className="space-y-6">
       <header>
         <p className="text-sm font-medium text-blue-700">Admin</p>
-        <h1 className="mt-1 text-2xl font-bold">Akun staf lokal</h1>
-        <p className="mt-2 text-sm text-slate-600">Akun email/password dikelola aplikasi dan disimpan sebagai hash di database.</p>
+        <h1 className="mt-1 text-2xl font-bold">Staff accounts</h1>
+        <p className="mt-2 text-sm text-slate-600">Email and password accounts are managed by the application; passwords are stored as hashes in the database.</p>
       </header>
-      {usersQuery.error && <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-700">Akun staf gagal dimuat.</p>}
+      {usersQuery.error && <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-700">Failed to load staff accounts.</p>}
       <form onSubmit={submitStaff} className="grid gap-3 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-2">
-        <label className="text-sm font-medium">Nama
+        <label className="text-sm font-medium">Name
           <input required minLength={2} maxLength={100} value={name} onChange={(event) => setName(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3" />
         </label>
         <label className="text-sm font-medium">Email
           <input required type="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3" />
         </label>
-        <label className="text-sm font-medium">Password awal
+        <label className="text-sm font-medium">Temporary password
           <input required type="password" minLength={8} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3" />
         </label>
         <label className="text-sm font-medium">Role
@@ -69,12 +69,12 @@ export function StaffManagementPage() {
           </select>
         </label>
         <button disabled={createMutation.isPending} className="min-h-11 rounded-lg bg-blue-600 px-4 font-semibold text-white hover:bg-blue-700 disabled:opacity-50 sm:col-span-2 sm:justify-self-end">
-          {createMutation.isPending ? "Membuat akun..." : "Buat akun staf"}
+          {createMutation.isPending ? "Creating account..." : "Create staff account"}
         </button>
       </form>
 
       <section className="space-y-3">
-        {usersQuery.isLoading ? <p className="text-sm text-slate-500">Memuat akun...</p> : (usersQuery.data ?? []).map((staff) => (
+        {usersQuery.isLoading ? <p className="text-sm text-slate-500">Loading accounts...</p> : (usersQuery.data ?? []).map((staff) => (
           <article key={staff.userId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
             <div>
               <h2 className="font-semibold">{staff.name}</h2>
@@ -86,7 +86,7 @@ export function StaffManagementPage() {
               onClick={() => updateMutation.mutate({ userId: staff.userId, isActive: !staff.isActive })}
               className={`min-h-10 rounded-lg border px-3 text-sm font-medium disabled:opacity-50 ${staff.isActive ? "border-slate-300 hover:bg-slate-50" : "border-emerald-200 text-emerald-700 hover:bg-emerald-50"}`}
             >
-              {staff.isActive ? "Nonaktifkan" : "Aktifkan"}
+              {staff.isActive ? "Deactivate" : "Activate"}
             </button>
           </article>
         ))}

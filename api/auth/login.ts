@@ -22,7 +22,7 @@ export default async function login(request: VercelRequest, response: VercelResp
       .maybeSingle();
     throwIfDatabaseError(error);
     if (!data || !data.is_active || !(await verifyPassword(credentials.data.password, data.password_hash))) {
-      throw new ApiError(401, "Email atau password tidak valid");
+      throw new ApiError(401, "The email or password is incorrect.");
     }
 
     const user = toPublicUser(data);
