@@ -1,3 +1,4 @@
+import axios from "axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -6,6 +7,15 @@ import { createOrder, getMenuItems, getOrders, getTables, updateOrderStatus } fr
 import { OrderStatusBadge } from "../../../shared/components/StatusBadge";
 import { formatMenuCategory, formatTableName } from "../../../shared/utils/formatLabels";
 import type { OrderStatus } from "../../../shared/types/domain";
+
+function getRequestErrorMessage(error: unknown): string {
+  if (axios.isAxiosError<{ message?: string }>(error)) {
+    const status = error.response?.status;
+    const message = error.response?.data?.message ?? error.message;
+    return status ? `${status} ${message}` : message;
+  }
+  return error instanceof Error ? error.message : "Unknown error";
+}
 
 const currency = new Intl.NumberFormat("id-ID", {
   style: "currency",
@@ -33,13 +43,15 @@ export function WaiterOrdersPage() {
       setTableId("");
       toast.success("Order sent to the kitchen.");
     },
-    onError: () => toast.error("Failed to create order. Check the selected table and menu items.")
+    onError: (error: unknown) =>
+      toast.error(`Failed to create order: ${getRequestErrorMessage(error)}`)
   });
   const statusMutation = useMutation({
     mutationFn: ({ orderId, status }: { orderId: string; status: OrderStatus }) =>
       updateOrderStatus(orderId, status),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["orders"] }),
-    onError: () => toast.error("Failed to update order status.")
+    onError: (error: unknown) =>
+      toast.error(`Failed to update order status: ${getRequestErrorMessage(error)}`)
   });
 
   const availableTables = tablesQuery.data?.filter((table) => table.status === "AVAILABLE") ?? [];
@@ -52,6 +64,13 @@ export function WaiterOrdersPage() {
   );
   const loading = tablesQuery.isLoading || menuQuery.isLoading || ordersQuery.isLoading;
   const error = tablesQuery.error || menuQuery.error || ordersQuery.error;
+  const failedResource = tablesQuery.error
+    ? "tables"
+    : menuQuery.error
+      ? "menu items"
+      : ordersQuery.error
+        ? "orders"
+        : null;
 
   function submitOrder(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -70,7 +89,11 @@ export function WaiterOrdersPage() {
         <p className="mt-2 text-sm text-slate-600">Record dine-in customer orders and send them to the kitchen queue.</p>
       </header>
 
-      {error && <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-700">Failed to load data. Try reloading the page.</p>}
+      {error && failedResource && (
+        <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-700">
+          Failed to load {failedResource}: {getRequestErrorMessage(error)}
+        </p>
+      )}
 
       <section className="rounded-xl border border-slate-200 bg-white p-5">
         <h2 className="text-lg font-semibold">Create an order</h2>
