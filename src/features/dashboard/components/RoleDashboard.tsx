@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useAuthStore } from "../../auth/store/authStore";
 import { getMenuItems, getOrders, getStaff, getTables, getSalesReport } from "../../../shared/api/restaurantApi";
 import type { UserRole } from "../../../shared/types/domain";
+import { isActiveOrder } from "../../../shared/utils/orderStatus";
 
 const roleCopy: Record<UserRole, { title: string; description: string }> = {
   ADMIN: { title: "Restaurant overview", description: "Manage menus, tables and staff, and monitor restaurant transactions." },
@@ -45,7 +46,8 @@ export function RoleDashboard() {
   const staffQuery = useQuery({ queryKey: ["staff"], queryFn: getStaff, enabled: isAdmin });
   const salesQuery = useQuery({ queryKey: ["sales-report"], queryFn: getSalesReport, enabled: isAdmin });
 
-  const orderCount = ordersQuery.data?.length ?? 0;
+  const activeOrders = ordersQuery.data?.filter((order) => isActiveOrder(order.status)) ?? [];
+  const orderCount = activeOrders.length;
   const availableTables = tablesQuery.data?.filter((table) => table.status === "AVAILABLE").length ?? 0;
   const activeMenuItems = menuQuery.data?.filter((item) => item.isAvailable).length ?? 0;
   const metrics = isAdmin
@@ -60,7 +62,7 @@ export function RoleDashboard() {
       ? [
           { label: "Available tables", value: availableTables, to: "/tables" },
           { label: "My orders", value: orderCount, to: "/orders" },
-          { label: "Ready to serve", value: ordersQuery.data?.filter((order) => order.status === "READY").length ?? 0, to: "/orders" }
+          { label: "Ready to serve", value: activeOrders.filter((order) => order.status === "READY").length, to: "/orders" }
         ]
       : role === "CHEF"
         ? [

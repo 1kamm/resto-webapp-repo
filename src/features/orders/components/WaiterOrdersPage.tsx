@@ -6,6 +6,7 @@ import { useAuthStore } from "../../auth/store/authStore";
 import { createOrder, getMenuItems, getOrders, getTables, updateOrderStatus } from "../../../shared/api/restaurantApi";
 import { OrderStatusBadge } from "../../../shared/components/StatusBadge";
 import { formatMenuCategory, formatTableName } from "../../../shared/utils/formatLabels";
+import { isActiveOrder } from "../../../shared/utils/orderStatus";
 import type { OrderStatus } from "../../../shared/types/domain";
 
 function getRequestErrorMessage(error: unknown): string {
@@ -71,6 +72,9 @@ export function WaiterOrdersPage() {
       : ordersQuery.error
         ? "orders"
         : null;
+  const activeOrders = ordersQuery.data?.filter((order) =>
+    order.waiterId === user?.userId && isActiveOrder(order.status)
+  ) ?? [];
 
   function submitOrder(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -162,9 +166,7 @@ export function WaiterOrdersPage() {
         <h2 className="text-lg font-semibold">Active orders</h2>
         {ordersQuery.isLoading ? <p className="mt-3 text-sm text-slate-500">Loading orders...</p> : (
           <div className="mt-4 space-y-3">
-            {(ordersQuery.data ?? []).filter((order) =>
-              order.waiterId === user?.userId && order.status !== "PAID" && order.status !== "CANCELLED"
-            ).map((order) => (
+            {activeOrders.map((order) => (
               <article key={order.orderId} className="rounded-lg border border-slate-200 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
@@ -188,9 +190,7 @@ export function WaiterOrdersPage() {
                 <p className="mt-2 text-sm font-medium">{currency.format(order.totalAmount)}</p>
               </article>
             ))}
-            {!(ordersQuery.data ?? []).some((order) =>
-              order.waiterId === user?.userId && order.status !== "PAID" && order.status !== "CANCELLED"
-            ) && (
+            {activeOrders.length === 0 && (
               <p className="text-sm text-slate-500">No active orders.</p>
             )}
           </div>
