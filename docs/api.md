@@ -43,4 +43,8 @@ method, cashier, order items, and total for display or printing. Menu and staff
 changes are restricted to Admin; Chef can update menu availability and kitchen
 status; Waiter can create and serve their own orders; Cashier can record payments.
 
+The `vercel.json` rewrites route table, staff, and menu-item detail URLs to shared
+handlers, preserving this API contract while keeping the function count within
+Vercel Hobby's deployment limit.
+
 The development mock is in `src/mocks/handlers.ts`.

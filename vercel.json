@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/menu-items/:itemId/availability",
+      "destination": "/api/menu-items?itemId=:itemId&action=availability"
+    },
+    {
+      "source": "/api/menu-items/:itemId",
+      "destination": "/api/menu-items?itemId=:itemId"
+    },
+    {
+      "source": "/api/tables/:tableId",
+      "destination": "/api/tables?tableId=:tableId"
+    },
+    {
+      "source": "/api/users/:userId",
+      "destination": "/api/users?userId=:userId"
+    }
+  ]
+}
