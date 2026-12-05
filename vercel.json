@@ -16,6 +16,42 @@
     {
       "source": "/api/users/:userId",
       "destination": "/api/users?userId=:userId"
+    },
+    {
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tables",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/orders/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/kitchen",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/payments/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/menu",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/403",
+      "destination": "/index.html"
     }
   ]
 }
