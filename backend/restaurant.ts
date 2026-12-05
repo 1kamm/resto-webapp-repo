@@ -17,9 +17,14 @@ const orderRowSchema = z.object({
     quantity: z.number(),
     unit_price: z.coerce.number()
   })),
-  payments: z.array(z.object({
-    method: z.enum(["CASH", "QRIS", "DEBIT", "CREDIT"])
-  })).optional()
+  payments: z.union([
+    z.array(z.object({
+      method: z.enum(["CASH", "QRIS", "DEBIT", "CREDIT"])
+    })),
+    z.object({
+      method: z.enum(["CASH", "QRIS", "DEBIT", "CREDIT"])
+    })
+  ]).nullish()
 });
 
 export const orderSelect = [
@@ -50,7 +55,9 @@ export function toRestaurantOrder(value: unknown): RestaurantOrder {
       quantity: item.quantity,
       unitPrice: item.unit_price
     })),
-    paymentMethod: row.payments?.[0]?.method
+    paymentMethod: Array.isArray(row.payments)
+      ? row.payments[0]?.method
+      : row.payments?.method
   };
 }
 
