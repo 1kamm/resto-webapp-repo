@@ -10,6 +10,7 @@ const orderRowSchema = z.object({
   order_date: z.string(),
   status: z.enum(["PENDING", "IN_PROGRESS", "READY", "SERVED", "PAID", "CANCELLED"]),
   total_amount: z.coerce.number(),
+  cancellation_reason: z.string().nullable().optional(),
   table: z.object({ table_number: z.number() }).nullable(),
   items: z.array(z.object({
     menu_item_id: z.string().uuid().nullable(),
@@ -34,6 +35,7 @@ export const orderSelect = [
   "order_date",
   "status",
   "total_amount",
+  "cancellation_reason",
   "table:restaurant_tables!restaurant_orders_table_id_fkey(table_number)",
   "items:restaurant_order_items(menu_item_id,item_name,quantity,unit_price)",
   "payments:restaurant_payments(method)"
@@ -49,6 +51,7 @@ export function toRestaurantOrder(value: unknown): RestaurantOrder {
     orderDate: row.order_date,
     status: row.status,
     totalAmount: row.total_amount,
+    cancellationReason: row.cancellation_reason ?? undefined,
     items: row.items.map((item) => ({
       itemId: item.menu_item_id ?? item.item_name,
       name: item.item_name,

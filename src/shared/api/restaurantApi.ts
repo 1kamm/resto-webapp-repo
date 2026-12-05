@@ -42,6 +42,14 @@ export async function updateOrderStatus(
   return response.data;
 }
 
+export async function cancelOrder(orderId: string, reason: string): Promise<RestaurantOrder> {
+  const response = await api.patch<RestaurantOrder>(`/orders/${orderId}/status`, {
+    status: "CANCELLED",
+    reason
+  });
+  return response.data;
+}
+
 export async function payOrder(
   orderId: string,
   method: PaymentMethod

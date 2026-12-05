@@ -42,6 +42,7 @@ export interface RestaurantOrder {
   orderDate: string;
   status: OrderStatus;
   totalAmount: number;
+  cancellationReason?: string;
   items: OrderItem[];
   paymentMethod?: PaymentMethod;
 }

@@ -29,7 +29,7 @@ logout. API role checks are enforced server-side.
 - `GET /orders?status=&tableId=`
 - `POST /orders`
 - `GET /orders/:id`
-- `PATCH /orders/:id/status`
+- `PATCH /orders/:id/status` (order transitions; cancellation requires `status: "CANCELLED"` and a `reason` of up to 500 characters)
 - `POST /orders/:id/payment`
 - `GET/POST /users`
 - `PATCH /users/:userId`
@@ -37,6 +37,13 @@ logout. API role checks are enforced server-side.
 
 Order creation, legal status transitions, payment recording, receipt generation,
 and table release are executed by Postgres functions so each operation is atomic.
+Admins can cancel any order that is pending, in progress, or ready; waiters can
+cancel only their own orders in those states. Cancellation requires a reason,
+records who cancelled and when, and releases the table when no other active
+orders remain. Served and paid orders cannot be cancelled. For an existing
+database, run `supabase/migrations/20261205_order_cancellation.sql` in the
+Supabase SQL Editor before deploying the cancellation API. The full
+`supabase/schema.sql` also contains these changes for new installations.
 `POST /orders/:id/payment` returns the paid order and its generated receipt. The
 receipt is stored in `restaurant_receipts` and includes its issue date, payment
 method, cashier, order items, and total for display or printing. Menu and staff

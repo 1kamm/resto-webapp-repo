@@ -1,22 +1,14 @@
-import axios from "axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useAuthStore } from "../../auth/store/authStore";
 import { createOrder, getMenuItems, getOrders, getTables, updateOrderStatus } from "../../../shared/api/restaurantApi";
 import { OrderStatusBadge } from "../../../shared/components/StatusBadge";
+import { CancelOrderAction } from "../../../shared/components/CancelOrderAction";
 import { formatMenuCategory, formatTableName } from "../../../shared/utils/formatLabels";
 import { isActiveOrder } from "../../../shared/utils/orderStatus";
+import { getRequestErrorMessage } from "../../../shared/utils/requestError";
 import type { OrderStatus } from "../../../shared/types/domain";
-
-function getRequestErrorMessage(error: unknown): string {
-  if (axios.isAxiosError<{ message?: string }>(error)) {
-    const status = error.response?.status;
-    const message = error.response?.data?.message ?? error.message;
-    return status ? `${status} ${message}` : message;
-  }
-  return error instanceof Error ? error.message : "Unknown error";
-}
 
 const currency = new Intl.NumberFormat("id-ID", {
   style: "currency",
@@ -188,6 +180,7 @@ export function WaiterOrdersPage() {
                   </div>
                 </div>
                 <p className="mt-2 text-sm font-medium">{currency.format(order.totalAmount)}</p>
+                <CancelOrderAction orderId={order.orderId} status={order.status} />
               </article>
             ))}
             {activeOrders.length === 0 && (

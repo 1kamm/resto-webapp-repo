@@ -50,10 +50,15 @@ export function throwIfRpcError(error: { message: string } | null): void {
     "Table not found": 404,
     "Order not found": 404,
     "Invalid order status transition": 409,
+    "Order can only be cancelled before it is served": 409,
     "Only served orders can be paid": 409,
     "Menu item is unavailable": 409,
     "Waiter account is not active": 403,
     "Cashier account is not active": 403,
+    "Only admins or waiters can cancel orders": 403,
+    "Waiters can only cancel their own orders": 403,
+    "Cancellation reason is required": 400,
+    "Cancellation reason must be 500 characters or fewer": 400,
     "Invalid payment method": 400
   };
   const statusCode = expectedFailures[error.message];

@@ -31,4 +31,13 @@ describe("toRestaurantOrder", () => {
 
     expect(order.paymentMethod).toBe("QRIS");
   });
+
+  it("preserves the cancellation reason on returned orders", () => {
+    const order = toRestaurantOrder({
+      ...orderRow(null),
+      cancellation_reason: "Customer changed their mind"
+    });
+
+    expect(order.cancellationReason).toBe("Customer changed their mind");
+  });
 });

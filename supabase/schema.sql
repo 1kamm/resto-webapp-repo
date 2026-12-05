@@ -47,8 +47,16 @@ create table if not exists public.restaurant_orders (
     check (status in ('PENDING', 'IN_PROGRESS', 'READY', 'SERVED', 'PAID', 'CANCELLED')),
   total_amount numeric(12, 2) not null default 0 check (total_amount >= 0),
   order_date timestamptz not null default now(),
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  cancellation_reason text,
+  cancelled_by uuid references public.staff_users(id),
+  cancelled_at timestamptz
 );
+
+alter table public.restaurant_orders
+  add column if not exists cancellation_reason text,
+  add column if not exists cancelled_by uuid references public.staff_users(id),
+  add column if not exists cancelled_at timestamptz;
 
 create index if not exists restaurant_orders_status_idx on public.restaurant_orders(status);
 create index if not exists restaurant_orders_waiter_idx on public.restaurant_orders(waiter_id);
@@ -195,6 +203,83 @@ begin
 end;
 $$;
 
+create or replace function public.cancel_restaurant_order(
+  p_order_id uuid,
+  p_actor_id uuid,
+  p_reason text
+) returns uuid
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $$
+declare
+  v_table_id uuid;
+  v_waiter_id uuid;
+  v_order_status text;
+  v_actor_role text;
+  v_reason text;
+begin
+  v_reason := nullif(btrim(p_reason), '');
+  if v_reason is null then
+    raise exception 'Cancellation reason is required';
+  end if;
+  if char_length(v_reason) > 500 then
+    raise exception 'Cancellation reason must be 500 characters or fewer';
+  end if;
+
+  select role into v_actor_role
+  from public.staff_users
+  where id = p_actor_id and is_active
+  for share;
+  if not found or v_actor_role not in ('ADMIN', 'WAITER') then
+    raise exception 'Only admins or waiters can cancel orders';
+  end if;
+
+  select table_id, waiter_id, status
+    into v_table_id, v_waiter_id, v_order_status
+  from public.restaurant_orders
+  where id = p_order_id
+  for update;
+  if not found then
+    raise exception 'Order not found';
+  end if;
+  if v_actor_role = 'WAITER' and v_waiter_id <> p_actor_id then
+    raise exception 'Waiters can only cancel their own orders';
+  end if;
+  if v_order_status not in ('PENDING', 'IN_PROGRESS', 'READY') then
+    raise exception 'Order can only be cancelled before it is served';
+  end if;
+
+  perform 1
+  from public.restaurant_tables
+  where id = v_table_id
+  for update;
+  if not found then
+    raise exception 'Table not found';
+  end if;
+
+  update public.restaurant_orders
+  set status = 'CANCELLED',
+      cancellation_reason = v_reason,
+      cancelled_by = p_actor_id,
+      cancelled_at = now()
+  where id = p_order_id;
+
+  if not exists (
+    select 1
+    from public.restaurant_orders
+    where table_id = v_table_id
+      and status in ('PENDING', 'IN_PROGRESS', 'READY', 'SERVED')
+  ) then
+    update public.restaurant_tables
+    set status = 'AVAILABLE'
+    where id = v_table_id and status = 'OCCUPIED';
+  end if;
+
+  return p_order_id;
+end;
+$$;
+
 create or replace function public.record_restaurant_payment(
   p_order_id uuid,
   p_cashier_id uuid,
@@ -277,9 +362,11 @@ $$;
 
 revoke all on function public.create_restaurant_order(uuid, uuid, jsonb) from public, anon, authenticated;
 revoke all on function public.advance_restaurant_order(uuid, text) from public, anon, authenticated;
+revoke all on function public.cancel_restaurant_order(uuid, uuid, text) from public, anon, authenticated;
 revoke all on function public.record_restaurant_payment(uuid, uuid, text) from public, anon, authenticated;
 revoke all on function public.set_restaurant_table_status(uuid, text) from public, anon, authenticated;
 grant execute on function public.create_restaurant_order(uuid, uuid, jsonb) to service_role;
 grant execute on function public.advance_restaurant_order(uuid, text) to service_role;
+grant execute on function public.cancel_restaurant_order(uuid, uuid, text) to service_role;
 grant execute on function public.record_restaurant_payment(uuid, uuid, text) to service_role;
 grant execute on function public.set_restaurant_table_status(uuid, text) to service_role;
