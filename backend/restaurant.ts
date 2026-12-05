@@ -1,7 +1,7 @@
 import { z } from "zod";
-import type { RestaurantOrder } from "../src/shared/types/domain";
-import { throwIfDatabaseError } from "./api";
-import { getSupabase } from "./supabase";
+import type { RestaurantOrder } from "../src/shared/types/domain.js";
+import { throwIfDatabaseError } from "./api.js";
+import { getSupabase } from "./supabase.js";
 
 const orderRowSchema = z.object({
   id: z.string().uuid(),

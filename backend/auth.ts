@@ -3,9 +3,9 @@ import bcrypt from "bcryptjs";
 import { randomUUID } from "node:crypto";
 import { SignJWT, jwtVerify } from "jose";
 import { z } from "zod";
-import type { User, UserRole } from "../src/shared/types/domain";
-import { ApiError, throwIfDatabaseError } from "./api";
-import { getSupabase } from "./supabase";
+import type { User, UserRole } from "../src/shared/types/domain.js";
+import { ApiError, throwIfDatabaseError } from "./api.js";
+import { getSupabase } from "./supabase.js";
 
 const userRoleSchema = z.enum(["ADMIN", "WAITER", "CHEF", "CASHIER"]);
 

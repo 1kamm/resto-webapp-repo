@@ -1,9 +1,9 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { ApiError, handleApi, requireMethod, throwIfDatabaseError, throwIfRpcError } from "../../backend/api";
-import { requireUser } from "../../backend/auth";
-import { orderSelect, toRestaurantOrder } from "../../backend/restaurant";
-import { getSupabase } from "../../backend/supabase";
+import { ApiError, handleApi, requireMethod, throwIfDatabaseError, throwIfRpcError } from "../../backend/api.js";
+import { requireUser } from "../../backend/auth.js";
+import { orderSelect, toRestaurantOrder } from "../../backend/restaurant.js";
+import { getSupabase } from "../../backend/supabase.js";
 
 export default async function orders(request: VercelRequest, response: VercelResponse) {
   await handleApi(request, response, async () => {

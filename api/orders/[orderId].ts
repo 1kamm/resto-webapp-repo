@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { ApiError, handleApi, requireMethod } from "../../backend/api";
-import { requireUser } from "../../backend/auth";
-import { getOrder } from "../../backend/restaurant";
+import { ApiError, handleApi, requireMethod } from "../../backend/api.js";
+import { requireUser } from "../../backend/auth.js";
+import { getOrder } from "../../backend/restaurant.js";
 
 export default async function orderDetails(request: VercelRequest, response: VercelResponse) {
   await handleApi(request, response, async () => {

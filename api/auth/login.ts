@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { ApiError, handleApi, requireMethod, throwIfDatabaseError } from "../../backend/api";
-import { createSessionToken, toPublicUser, verifyPassword } from "../../backend/auth";
-import { getSupabase } from "../../backend/supabase";
+import { ApiError, handleApi, requireMethod, throwIfDatabaseError } from "../../backend/api.js";
+import { createSessionToken, toPublicUser, verifyPassword } from "../../backend/auth.js";
+import { getSupabase } from "../../backend/supabase.js";
 
 const credentialsSchema = z.object({
   email: z.string().email().max(254),

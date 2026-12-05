@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { ApiError, handleApi, requireMethod, throwIfDatabaseError } from "../../backend/api";
-import { hashPassword, requireUser, toPublicUser } from "../../backend/auth";
-import { getSupabase } from "../../backend/supabase";
+import { ApiError, handleApi, requireMethod, throwIfDatabaseError } from "../../backend/api.js";
+import { hashPassword, requireUser, toPublicUser } from "../../backend/auth.js";
+import { getSupabase } from "../../backend/supabase.js";
 
 const updateUserSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),

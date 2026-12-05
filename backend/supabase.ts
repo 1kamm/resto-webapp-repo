@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { ApiError } from "./api";
+import { ApiError } from "./api.js";
 
 export function getSupabase() {
   const url = process.env.SUPABASE_URL;

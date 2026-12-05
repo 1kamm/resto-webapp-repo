@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { handleApi, requireMethod } from "../../backend/api";
-import { revokeSession } from "../../backend/auth";
+import { handleApi, requireMethod } from "../../backend/api.js";
+import { revokeSession } from "../../backend/auth.js";
 
 export default async function logout(request: VercelRequest, response: VercelResponse) {
   await handleApi(request, response, async () => {
